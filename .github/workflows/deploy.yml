@@ -1,0 +1,41 @@
+name: Deploy para InfinityFree
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Gerar config.php a partir dos Secrets
+        env:
+          DB_HOST: sql310.infinityfree.com
+          DB_NAME: if0_43683147_amigooculto
+          DB_USER: if0_43683147
+          DB_PASS: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          php -r 'echo "<?php\nreturn " . var_export([
+            "db_host" => getenv("DB_HOST"),
+            "db_name" => getenv("DB_NAME"),
+            "db_user" => getenv("DB_USER"),
+            "db_pass" => getenv("DB_PASS"),
+          ], true) . ";\n";' > config.php
+
+      - name: Enviar por FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ftpupload.net
+          username: if0_43683147
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: htdocs/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            README.md
+            config.example.php
