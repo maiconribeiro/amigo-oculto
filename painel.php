@@ -17,6 +17,24 @@ $desejos = $sorteio ? (new Presentes(db()))->titulosDoSorteio((int) $sorteio['id
 $dataEvento = new DateTimeImmutable($sorteio['data_evento'] ?? '2026-12-24 20:00:00', new DateTimeZone('America/Sao_Paulo'));
 $horaEvento = $dataEvento->format('i') === '00' ? $dataEvento->format('G') . 'h' : $dataEvento->format('G\hi');
 
+// Botão em destaque: "Ver quem eu tirei" só quando a pessoa já informou o que quer
+// ganhar E o sorteio já foi feito E liberado. Nos outros casos, "Informar o que eu quero ganhar".
+$jaInformou = (new Presentes(db()))->listarDoUsuario($usuario['id']) !== [];
+$sorteioVisivel = $sorteio && $sorteio['sorteado_em'] !== null && ($sorteio['liberado_em'] ?? null) !== null;
+$destaqueTirei = $jaInformou && $sorteioVisivel;
+
+$icone = [
+    'informar' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    'tirei'    => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>',
+    'sorteio'  => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>',
+];
+$informar = ['href' => 'quero-ganhar.php', 'texto' => 'Informar o que eu quero ganhar', 'icone' => $icone['informar'], 'destaque' => !$destaqueTirei];
+$tirei    = ['href' => 'em-breve.php', 'texto' => 'Ver quem eu tirei', 'icone' => $icone['tirei'], 'destaque' => $destaqueTirei];
+$botoes   = $destaqueTirei ? [$tirei, $informar] : [$informar, $tirei]; // o destaque vem primeiro
+if ($usuario['tipo'] === 'admin') {
+    $botoes[] = ['href' => 'em-breve.php', 'texto' => 'Gerenciar sorteio', 'icone' => $icone['sorteio'], 'destaque' => false];
+}
+
 function iniciais(string $nome): string
 {
     $partes = preg_split('/\s+/', trim($nome));
@@ -47,21 +65,16 @@ layout_inicio('Amigo oculto 2026');
         </div>
       </div>
 
-      <div class="mt-8 flex flex-col gap-4 sm:flex-row">
-        <a href="quero-ganhar.php" class="btn h-14 flex-1 rounded-xl border-0 bg-bengala text-base font-semibold text-white hover:bg-bengala-escuro">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-          Informar o que eu quero ganhar
-        </a>
-        <a href="em-breve.php" class="btn h-14 flex-1 rounded-xl border-2 border-pinheiro bg-white text-base font-semibold text-pinheiro shadow-[6px_6px_0_var(--color-pinheiro)] hover:bg-neve">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
-          Quem eu tirei?
-        </a>
-        <?php if ($usuario['tipo'] === 'admin'): ?>
-          <a href="em-breve.php" class="btn h-14 flex-1 rounded-xl border-0 bg-pinheiro-claro text-base font-semibold text-white hover:bg-pinheiro">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
-            Gerenciar sorteio
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:gap-4">
+        <?php foreach ($botoes as $b): ?>
+          <a href="<?= e($b['href']) ?>"
+             class="btn rounded-xl font-semibold sm:flex-1 <?= $b['destaque']
+                 ? 'h-16 border-0 bg-bengala text-lg text-white shadow-[6px_6px_0_var(--color-pinheiro)] hover:bg-bengala-escuro sm:h-14 sm:text-base'
+                 : 'h-12 border-2 border-pinheiro bg-white text-sm text-pinheiro hover:bg-neve sm:h-14 sm:text-base' ?>">
+            <?= $b['icone'] ?>
+            <?= e($b['texto']) ?>
           </a>
-        <?php endif; ?>
+        <?php endforeach; ?>
       </div>
     </section>
 
