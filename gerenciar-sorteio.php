@@ -128,6 +128,29 @@ foreach ($usuarios as $u) {
     }
 }
 
+// Pares em ordem de corrente: A tirou B, B tirou C, ... até voltar ao A.
+// Se o sorteio formou mais de uma roda, cada uma vira um bloco.
+$pares = [];
+foreach ($participacao as $uid => $linha) {
+    if ($linha['amigo_id'] !== null) {
+        $pares[$uid] = (int) $linha['amigo_id'];
+    }
+}
+$rodas = [];
+$visto = [];
+foreach (array_keys($nomes) as $inicio) { // $nomes está em ordem alfabética
+    $inicio = (int) $inicio;
+    if (!isset($pares[$inicio]) || isset($visto[$inicio])) {
+        continue;
+    }
+    $roda = [];
+    for ($atual = $inicio; isset($pares[$atual]) && !isset($visto[$atual]); $atual = $pares[$atual]) {
+        $visto[$atual] = true;
+        $roda[] = $atual;
+    }
+    $rodas[] = $roda;
+}
+
 $fmt = static fn (?string $dt): string => $dt ? (new DateTimeImmutable($dt))->format('d/m/Y \à\s H:i') : '';
 $dataEventoInput = (new DateTimeImmutable($sorteio['data_evento']))->format('Y-m-d\TH:i');
 $valorInput = $sorteio['valor_maximo'] !== null ? number_format((float) $sorteio['valor_maximo'], 2, '.', '') : '';
@@ -301,18 +324,24 @@ layout_cabecalho($admin);
         <div class="modal-box max-w-md rounded-[22px] border-2 border-pinheiro bg-white p-7 text-pinheiro">
           <h2 id="titulo-pares" class="font-display text-2xl font-extrabold">Quem tirou quem</h2>
           <p class="mb-4 mt-1 text-sm text-musgo">Só para conferência. Não mostre para ninguém!</p>
-          <ul class="mb-6 flex max-h-96 flex-col divide-y divide-[#efe8de] overflow-y-auto">
-            <?php foreach ($usuarios as $u):
-                $uid = (int) $u['id'];
-                $amigoId = $participacao[$uid]['amigo_id'] ?? null;
-                if ($amigoId === null) continue; ?>
-              <li class="flex items-center justify-between gap-3 py-2">
-                <span class="font-medium"><?= e($u['nome']) ?></span>
-                <span class="text-musgo" aria-hidden="true">→</span>
-                <span class="text-right font-semibold text-bengala"><?= e($nomes[(int) $amigoId] ?? '?') ?></span>
-              </li>
+          <div class="mb-6 flex max-h-96 flex-col gap-4 overflow-y-auto">
+            <?php foreach ($rodas as $n => $roda): ?>
+              <div>
+                <?php if (count($rodas) > 1): ?>
+                  <p class="mb-1 text-xs font-semibold uppercase tracking-widest text-musgo">Roda <?= $n + 1 ?></p>
+                <?php endif; ?>
+                <ol class="flex flex-col divide-y divide-[#efe8de]">
+                  <?php foreach ($roda as $uid): $aid = $pares[$uid]; ?>
+                    <li class="flex items-center justify-between gap-3 py-2">
+                      <span class="font-medium"><?= e($nomes[$uid] ?? '?') ?></span>
+                      <span class="text-sm text-musgo">tirou</span>
+                      <span class="text-right font-semibold text-bengala"><?= e($nomes[$aid] ?? '?') ?></span>
+                    </li>
+                  <?php endforeach; ?>
+                </ol>
+              </div>
             <?php endforeach; ?>
-          </ul>
+          </div>
           <form method="dialog">
             <button class="btn h-12 w-full rounded-xl border-pinheiro bg-white font-semibold text-pinheiro hover:bg-neve">Fechar</button>
           </form>
