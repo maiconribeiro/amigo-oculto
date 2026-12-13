@@ -1,0 +1,25 @@
+/* Fonte do CSS do site. O deploy compila este arquivo em assets/app.css (não edite o app.css). */
+@import "tailwindcss" source(none);
+@source "../*.php";
+@source "../src/*.php";
+
+@plugin "daisyui" {
+  themes: light --default;
+}
+
+@theme {
+  --font-sans: "Inter", sans-serif;
+  --font-display: "Bricolage Grotesque", sans-serif;
+  --color-neve: #faf6f0;
+  --color-pinheiro: #183d2c;
+  --color-pinheiro-claro: #1d5a3c;
+  --color-bengala: #b3202f;
+  --color-bengala-escuro: #8f1824;
+  --color-musgo: #4a5f53;
+}
+
+@keyframes cair { from { transform: translateY(-20px); } to { transform: translateY(110vh); } }
+@keyframes piscar { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.floco { position: absolute; top: 0; border-radius: 9999px; background: #c9b9a6; animation: cair linear infinite; }
+.luz { width: 14px; height: 20px; border-radius: 50% 50% 45% 45%; animation: piscar 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .floco, .luz { animation: none; } }
