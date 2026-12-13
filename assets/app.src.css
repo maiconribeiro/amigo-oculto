@@ -51,10 +51,10 @@
 .cel .caixa.treme{animation:treme-caixa .5s ease-in-out infinite}
 .cel .caixa.treme.forte{animation-duration:.18s}
 @keyframes treme-caixa{0%,100%{transform:scale(1) rotate(0)}25%{transform:scale(1) rotate(-6deg)}75%{transform:scale(1) rotate(6deg)}}
-.raios{position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg,rgba(242,193,78,.35) 0 10deg,transparent 10deg 20deg);border-radius:50%;opacity:0;z-index:1;pointer-events:none}
-.raios.on{animation:raios-gira 6s linear infinite,raios-aparece .6s forwards}
+.raios{position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg,rgba(242,193,78,.13) 0 10deg,transparent 10deg 20deg);border-radius:50%;opacity:0;z-index:1;pointer-events:none}
+.raios.on{animation:raios-gira 16s linear infinite,raios-aparece .6s forwards}
 @keyframes raios-gira{to{transform:rotate(360deg)}}
-@keyframes raios-aparece{to{opacity:1}}
+@keyframes raios-aparece{to{opacity:.8}}
 .surge{animation:surge .7s cubic-bezier(.2,.9,.25,1.35) both}
 @keyframes surge{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
 .confete{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;z-index:4;pointer-events:none;animation:confete-cai var(--d) cubic-bezier(.25,.6,.4,1) var(--t) forwards}
