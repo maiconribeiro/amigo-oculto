@@ -39,3 +39,4 @@ jobs:
             .github/**
             README.md
             config.example.php
+            database/**
