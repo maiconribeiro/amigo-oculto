@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/** Abre o HTML com o tema "Bengala doce" (Tailwind v4 + daisyUI), neve e luzinhas. */
+/** Abre o HTML com o tema "Bengala doce" (CSS compilado de assets/app.src.css), neve e luzinhas. */
 function layout_inicio(string $titulo): void
 {
     ?>
@@ -16,26 +16,7 @@ function layout_inicio(string $titulo): void
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css">
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-
-  <style type="text/tailwindcss">
-    @theme {
-      --font-sans: "Inter", sans-serif;
-      --font-display: "Bricolage Grotesque", sans-serif;
-      --color-neve: #faf6f0;
-      --color-pinheiro: #183d2c;
-      --color-pinheiro-claro: #1d5a3c;
-      --color-bengala: #b3202f;
-      --color-bengala-escuro: #8f1824;
-      --color-musgo: #4a5f53;
-    }
-    @keyframes cair { from { transform: translateY(-20px); } to { transform: translateY(110vh); } }
-    @keyframes piscar { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-    .floco { position: absolute; top: 0; border-radius: 9999px; background: #c9b9a6; animation: cair linear infinite; }
-    .luz { width: 14px; height: 20px; border-radius: 50% 50% 45% 45%; animation: piscar 1.6s ease-in-out infinite; }
-    @media (prefers-reduced-motion: reduce) { .floco, .luz { animation: none; } }
-  </style>
+  <link href="assets/app.css?v=<?= @filemtime(__DIR__ . '/../assets/app.css') ?: 1 ?>" rel="stylesheet">
 </head>
 <body class="min-h-screen bg-neve font-sans text-pinheiro">
   <div id="neve" class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true"></div>
