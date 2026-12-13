@@ -1,0 +1,12 @@
+{
+  "name": "amigo-oculto",
+  "private": true,
+  "scripts": {
+    "css": "tailwindcss -i assets/app.src.css -o assets/app.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "daisyui": "^5.0.0",
+    "tailwindcss": "^4.1.0"
+  }
+}
