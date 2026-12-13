@@ -3,16 +3,19 @@ declare(strict_types=1);
 
 require __DIR__ . '/src/bootstrap.php';
 require __DIR__ . '/src/layout.php';
+require __DIR__ . '/src/sorteio.php';
+require __DIR__ . '/src/Presentes.php';
 
 $usuario = exigir_login();
 $primeiroNome = explode(' ', $usuario['nome'])[0];
 
-$participantes = db()
-    ->query('SELECT id, nome FROM usuarios WHERE ativo = 1 ORDER BY nome')
-    ->fetchAll();
+// Sempre vale o sorteio mais recente.
+$sorteio = sorteio_atual();
+$participantes = $sorteio ? participantes_do_sorteio((int) $sorteio['id']) : [];
+$desejos = $sorteio ? (new Presentes(db()))->titulosDoSorteio((int) $sorteio['id']) : [];
 
-// A lista de presentes será ligada ao banco quando definirmos a tabela de desejos.
-$desejos = [];
+$dataEvento = new DateTimeImmutable($sorteio['data_evento'] ?? '2026-12-24 20:00:00', new DateTimeZone('America/Sao_Paulo'));
+$horaEvento = $dataEvento->format('i') === '00' ? $dataEvento->format('G') . 'h' : $dataEvento->format('G\hi');
 
 function iniciais(string $nome): string
 {
@@ -24,13 +27,7 @@ function iniciais(string $nome): string
 
 layout_inicio('Amigo oculto 2026');
 ?>
-  <header class="relative mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 pt-12">
-    <a href="painel.php" class="font-display text-xl font-extrabold">Amigo oculto 2026</a>
-    <div class="flex items-center gap-3 text-sm">
-      <span class="hidden text-musgo sm:inline">Olá, <strong class="text-pinheiro"><?= e($primeiroNome) ?></strong></span>
-      <a href="sair.php" class="btn btn-sm rounded-lg border-pinheiro bg-white text-pinheiro hover:bg-neve">Sair</a>
-    </div>
-  </header>
+<?php layout_cabecalho($usuario); ?>
 
   <main class="relative mx-auto max-w-5xl px-6 pb-20 pt-10">
 
@@ -39,7 +36,7 @@ layout_inicio('Amigo oculto 2026');
       <h1 class="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">Olá, <?= e($primeiroNome) ?>!</h1>
 
       <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <p class="text-musgo">Faltam para a troca de presentes <span class="whitespace-nowrap">(24/12, às 20h):</span></p>
+        <p class="text-musgo">Faltam para a troca de presentes <span class="whitespace-nowrap">(<?= $dataEvento->format('d/m') ?>, às <?= e($horaEvento) ?>):</span></p>
         <div class="flex gap-2.5" aria-live="polite">
           <?php foreach (['dias', 'horas', 'min', 'seg'] as $id): ?>
             <div class="w-16 rounded-xl border border-bengala-escuro bg-bengala py-2 text-center">
@@ -51,7 +48,7 @@ layout_inicio('Amigo oculto 2026');
       </div>
 
       <div class="mt-8 flex flex-col gap-4 sm:flex-row">
-        <a href="em-breve.php" class="btn h-14 flex-1 rounded-xl border-0 bg-bengala text-base font-semibold text-white hover:bg-bengala-escuro">
+        <a href="quero-ganhar.php" class="btn h-14 flex-1 rounded-xl border-0 bg-bengala text-base font-semibold text-white hover:bg-bengala-escuro">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
           Informar o que eu quero ganhar
         </a>
@@ -110,8 +107,8 @@ layout_inicio('Amigo oculto 2026');
   </main>
 
   <script>
-    // Contagem regressiva até 24/12/2026 às 20h (horário de Brasília)
-    const alvo = Date.parse('2026-12-24T20:00:00-03:00');
+    // Contagem regressiva até a troca de presentes do sorteio mais recente
+    const alvo = Date.parse('<?= $dataEvento->format(DATE_ATOM) ?>');
     const pad = (n) => String(n).padStart(2, '0');
     function atualizar() {
       let s = Math.max(0, Math.floor((alvo - Date.now()) / 1000));
