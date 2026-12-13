@@ -1,0 +1,4 @@
+# Pasta só de imagens: nenhum script pode ser executado aqui.
+<FilesMatch "\.(php\d?|phtml|phar|pl|py|cgi|sh|htaccess)$">
+    Require all denied
+</FilesMatch>
