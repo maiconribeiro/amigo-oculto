@@ -74,7 +74,7 @@ layout_inicio('Amigo oculto 2026');
         <ul class="grid gap-3 sm:grid-cols-2">
           <?php foreach ($participantes as $i => $p): ?>
             <li>
-              <a href="em-breve.php?pessoa=<?= (int) $p['id'] ?>"
+              <a href="pessoa.php?id=<?= (int) $p['id'] ?>"
                  class="flex items-center gap-3 rounded-2xl border border-[#e4dccf] bg-white p-3 transition hover:-translate-y-0.5 hover:border-pinheiro hover:shadow-[4px_4px_0_var(--color-pinheiro)]">
                 <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-display text-sm font-extrabold text-white <?= $i % 2 ? 'bg-pinheiro-claro' : 'bg-bengala' ?>">
                   <?= e(iniciais($p['nome'])) ?>
