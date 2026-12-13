@@ -46,6 +46,21 @@ function layout_inicio(string $titulo): void
     <?php
 }
 
+/** Topo das páginas internas: nome do site, saudação e botão Sair. */
+function layout_cabecalho(array $usuario): void
+{
+    $primeiroNome = explode(' ', $usuario['nome'])[0];
+    ?>
+  <header class="relative mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 pt-12">
+    <a href="painel.php" class="font-display text-xl font-extrabold">Amigo oculto 2026</a>
+    <div class="flex items-center gap-3 text-sm">
+      <span class="hidden text-musgo sm:inline">Olá, <strong class="text-pinheiro"><?= e($primeiroNome) ?></strong></span>
+      <a href="sair.php" class="btn btn-sm rounded-lg border-pinheiro bg-white text-pinheiro hover:bg-neve">Sair</a>
+    </div>
+  </header>
+    <?php
+}
+
 /** Fecha o HTML (inclui o script da neve e das luzinhas). */
 function layout_fim(): void
 {
