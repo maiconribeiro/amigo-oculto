@@ -33,12 +33,38 @@ function usuario_logado(): ?array
     return $_SESSION['usuario'] ?? null;
 }
 
-/** Bloqueia a página para quem não estiver logado. */
+/**
+ * Bloqueia a página para quem não estiver logado.
+ * Confere o usuário no banco a cada página: quem for desativado sai na hora,
+ * e mudanças de nome/tipo valem sem precisar entrar de novo.
+ */
 function exigir_login(): array
 {
-    $usuario = usuario_logado();
-    if ($usuario === null) {
+    $sessao = usuario_logado();
+    if ($sessao === null) {
         redirecionar('index.php');
+    }
+
+    $stmt = db()->prepare('SELECT id, nome, tipo FROM usuarios WHERE id = ? AND ativo = 1');
+    $stmt->execute([$sessao['id']]);
+    $usuario = $stmt->fetch();
+    if (!$usuario) {
+        $_SESSION = [];
+        session_destroy();
+        redirecionar('index.php');
+    }
+
+    $usuario['id'] = (int) $usuario['id'];
+    $_SESSION['usuario'] = $usuario;
+    return $usuario;
+}
+
+/** Bloqueia a página para quem não for administrador. */
+function exigir_admin(): array
+{
+    $usuario = exigir_login();
+    if ($usuario['tipo'] !== 'admin') {
+        redirecionar('painel.php');
     }
     return $usuario;
 }
