@@ -27,12 +27,14 @@ $icone = [
     'informar' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
     'tirei'    => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>',
     'sorteio'  => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>',
+    'usuarios' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
 ];
 $informar = ['href' => 'quero-ganhar.php', 'texto' => 'Informar o que eu quero ganhar', 'icone' => $icone['informar'], 'destaque' => !$destaqueTirei];
 $tirei    = ['href' => 'em-breve.php', 'texto' => 'Ver quem eu tirei', 'icone' => $icone['tirei'], 'destaque' => $destaqueTirei];
 $botoes   = $destaqueTirei ? [$tirei, $informar] : [$informar, $tirei]; // o destaque vem primeiro
 if ($usuario['tipo'] === 'admin') {
     $botoes[] = ['href' => 'em-breve.php', 'texto' => 'Gerenciar sorteio', 'icone' => $icone['sorteio'], 'destaque' => false];
+    $botoes[] = ['href' => 'usuarios.php', 'texto' => 'Gerenciar usuários', 'icone' => $icone['usuarios'], 'destaque' => false];
 }
 
 function iniciais(string $nome): string
