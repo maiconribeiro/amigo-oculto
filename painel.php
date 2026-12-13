@@ -20,8 +20,8 @@ $horaEvento = $dataEvento->format('i') === '00' ? $dataEvento->format('G') . 'h'
 // Botão em destaque: "Ver quem eu tirei" só quando a pessoa já informou o que quer
 // ganhar E o sorteio já foi feito E liberado. Nos outros casos, "Informar o que eu quero ganhar".
 $jaInformou = (new Presentes(db()))->listarDoUsuario($usuario['id']) !== [];
-$sorteioVisivel = $sorteio && $sorteio['sorteado_em'] !== null && ($sorteio['liberado_em'] ?? null) !== null;
-$destaqueTirei = $jaInformou && $sorteioVisivel;
+$destaqueTirei = $jaInformou && sorteio_liberado($sorteio);
+$valorMaximo = valor_maximo_formatado($sorteio);
 
 $icone = [
     'informar' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
@@ -30,7 +30,7 @@ $icone = [
     'usuarios' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
 ];
 $informar = ['href' => 'quero-ganhar.php', 'texto' => 'Informar o que eu quero ganhar', 'icone' => $icone['informar'], 'destaque' => !$destaqueTirei];
-$tirei    = ['href' => 'em-breve.php', 'texto' => 'Ver quem eu tirei', 'icone' => $icone['tirei'], 'destaque' => $destaqueTirei];
+$tirei    = ['href' => 'tirei.php', 'texto' => 'Ver quem eu tirei', 'icone' => $icone['tirei'], 'destaque' => $destaqueTirei];
 $botoes   = $destaqueTirei ? [$tirei, $informar] : [$informar, $tirei]; // o destaque vem primeiro
 if ($usuario['tipo'] === 'admin') {
     $botoes[] = ['href' => 'em-breve.php', 'texto' => 'Gerenciar sorteio', 'icone' => $icone['sorteio'], 'destaque' => false];
@@ -66,6 +66,10 @@ layout_inicio('Amigo oculto 2026');
           <?php endforeach; ?>
         </div>
       </div>
+
+      <?php if ($valorMaximo): ?>
+        <p class="mt-5 inline-block rounded-full bg-[#e8f1eb] px-4 py-1.5 font-semibold text-pinheiro">Presente de até <?= e($valorMaximo) ?></p>
+      <?php endif; ?>
 
       <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:gap-4">
         <?php foreach ($botoes as $b): ?>
