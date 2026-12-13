@@ -33,7 +33,7 @@ $informar = ['href' => 'quero-ganhar.php', 'texto' => 'Informar o que eu quero g
 $tirei    = ['href' => 'tirei.php', 'texto' => 'Ver quem eu tirei', 'icone' => $icone['tirei'], 'destaque' => $destaqueTirei];
 $botoes   = $destaqueTirei ? [$tirei, $informar] : [$informar, $tirei]; // o destaque vem primeiro
 if ($usuario['tipo'] === 'admin') {
-    $botoes[] = ['href' => 'em-breve.php', 'texto' => 'Gerenciar sorteio', 'icone' => $icone['sorteio'], 'destaque' => false];
+    $botoes[] = ['href' => 'gerenciar-sorteio.php', 'texto' => 'Gerenciar sorteio', 'icone' => $icone['sorteio'], 'destaque' => false];
     $botoes[] = ['href' => 'usuarios.php', 'texto' => 'Gerenciar usuários', 'icone' => $icone['usuarios'], 'destaque' => false];
 }
 
