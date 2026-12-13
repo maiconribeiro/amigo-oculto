@@ -6,8 +6,17 @@ require __DIR__ . '/db.php';
 $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
     || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
 
+// Sessão de 24 horas. Os arquivos de sessão ficam numa pasta própria (protegida por .htaccess)
+// para a limpeza automática de outros sites do servidor não derrubar o login antes da hora.
+const SESSAO_DURACAO = 86400;
+$pastaSessoes = __DIR__ . '/../sessoes';
+if (is_dir($pastaSessoes) || @mkdir($pastaSessoes, 0700, true)) {
+    session_save_path($pastaSessoes);
+}
+ini_set('session.gc_maxlifetime', (string) SESSAO_DURACAO);
+
 session_set_cookie_params([
-    'lifetime' => 0,
+    'lifetime' => SESSAO_DURACAO,
     'path'     => '/',
     'secure'   => $https,
     'httponly' => true,
