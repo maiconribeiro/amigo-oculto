@@ -23,3 +23,42 @@
 .floco { position: absolute; top: 0; border-radius: 9999px; background: #c9b9a6; animation: cair linear infinite; }
 .luz { width: 14px; height: 20px; border-radius: 50% 50% 45% 45%; animation: piscar 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .floco, .luz { animation: none; } }
+
+/* ===== Revelação "Um entre muitos presentes" (tirei.php) ===== */
+.palco-sorteio{position:relative;min-height:420px;border-radius:24px;background:#fff;border:2px solid var(--color-pinheiro);box-shadow:10px 10px 0 var(--color-pinheiro);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px 12px;text-align:center}
+.caixa{position:relative;width:150px;height:150px;transform-origin:50% 100%}
+.caixa .corpo{position:absolute;left:10px;right:10px;bottom:0;height:96px;background:var(--color-bengala);border-radius:6px 6px 10px 10px}
+.caixa .corpo::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:20px;margin-left:-10px;background:#f2c14e}
+.caixa .tampa{position:absolute;left:0;right:0;top:30px;height:30px;background:var(--color-bengala-escuro);border-radius:6px;z-index:2;transition:transform .7s cubic-bezier(.2,.8,.3,1),opacity .7s}
+.caixa .tampa::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:22px;margin-left:-11px;background:#f2c14e}
+.caixa .laco{position:absolute;left:50%;top:6px;width:64px;height:30px;margin-left:-32px;z-index:3;transition:transform .7s cubic-bezier(.2,.8,.3,1),opacity .7s}
+.caixa .laco::before,.caixa .laco::after{content:"";position:absolute;top:0;width:30px;height:26px;border:7px solid #f2c14e;border-radius:50% 50% 10% 50%}
+.caixa .laco::before{left:0;transform:rotate(-20deg)}.caixa .laco::after{right:0;transform:scaleX(-1) rotate(-20deg)}
+.caixa.verde .corpo{background:var(--color-pinheiro-claro)}.caixa.verde .tampa{background:var(--color-pinheiro)}
+.caixa.azul .corpo{background:#2d6fa8}.caixa.azul .tampa{background:#1f5482}
+.caixa.ouro .corpo{background:#e0a92e}.caixa.ouro .tampa{background:#c48f1c}
+.caixa.ouro .corpo::before,.caixa.ouro .tampa::before{background:var(--color-bengala)}
+.caixa.ouro .laco::before,.caixa.ouro .laco::after{border-color:var(--color-bengala)}
+.caixa.aberta .tampa{transform:translate(-40px,-160px) rotate(-50deg);opacity:0}
+.caixa.aberta .laco{transform:translate(50px,-180px) rotate(40deg);opacity:0}
+.pilha{display:grid;grid-template-columns:repeat(3,84px);grid-template-rows:repeat(3,84px);gap:6px;position:relative;z-index:2}
+.cel{width:84px;height:84px;display:flex;align-items:flex-end;justify-content:center;transition:transform .55s cubic-bezier(.3,.8,.25,1),opacity .45s}
+.cel .caixa{flex:none;transform:scale(.48);transition:filter .15s}
+.cel.foco .caixa{transform:scale(.58);filter:drop-shadow(0 0 10px #f2c14e) drop-shadow(0 0 4px #f2c14e)}
+.cel.sai{opacity:0;transform:scale(.4)}
+.cel.escolhida{z-index:5}
+.cel.escolhida .caixa{transform:scale(1);filter:none;transition:transform .6s cubic-bezier(.3,.8,.25,1)}
+.cel .caixa.treme{animation:treme-caixa .5s ease-in-out infinite}
+.cel .caixa.treme.forte{animation-duration:.18s}
+@keyframes treme-caixa{0%,100%{transform:scale(1) rotate(0)}25%{transform:scale(1) rotate(-6deg)}75%{transform:scale(1) rotate(6deg)}}
+.raios{position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg,rgba(242,193,78,.35) 0 10deg,transparent 10deg 20deg);border-radius:50%;opacity:0;z-index:1;pointer-events:none}
+.raios.on{animation:raios-gira 6s linear infinite,raios-aparece .6s forwards}
+@keyframes raios-gira{to{transform:rotate(360deg)}}
+@keyframes raios-aparece{to{opacity:1}}
+.surge{animation:surge .7s cubic-bezier(.2,.9,.25,1.35) both}
+@keyframes surge{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+.confete{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;z-index:4;pointer-events:none;animation:confete-cai var(--d) cubic-bezier(.25,.6,.4,1) var(--t) forwards}
+@keyframes confete-cai{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--x),460px) rotate(var(--r));opacity:.9}}
+.estrela{position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:50%;z-index:4;pointer-events:none;animation:estrela-sai .9s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes estrela-sai{0%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(.3);opacity:0}}
+@media (prefers-reduced-motion: reduce){.cel,.cel .caixa,.caixa .tampa,.caixa .laco,.raios.on,.surge,.confete,.estrela{animation:none!important;transition:none!important}}
