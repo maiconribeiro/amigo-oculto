@@ -20,7 +20,6 @@ if ($liberado || $previa) {
         marcar_visualizado((int) $sorteio['id'], $usuario['id']);
     }
 }
-$valor = valor_maximo_formatado($sorteio);
 
 layout_inicio('Quem eu tirei — Amigo oculto 2026');
 layout_cabecalho($usuario);
@@ -56,17 +55,10 @@ layout_cabecalho($usuario);
         <div id="revelado" hidden class="relative z-[5] flex w-full flex-col items-center gap-5 px-2">
           <p class="m-0 text-sm font-semibold uppercase tracking-[.14em] text-bengala">Seu amigo oculto é</p>
           <h1 class="m-0 font-display text-5xl font-extrabold tracking-tight sm:text-6xl"><?= e($amigo['nome']) ?></h1>
-          <p class="m-0 text-musgo">É você quem vai presentear!</p>
-
-          <?php if ($valor): ?>
-            <p class="m-0 rounded-full bg-[#e8f1eb] px-5 py-2 font-semibold text-pinheiro">Presente de até <?= e($valor) ?></p>
-          <?php endif; ?>
-
           <a href="pessoa.php?id=<?= (int) $amigo['id'] ?>"
              class="btn h-14 w-full max-w-sm rounded-xl border-0 bg-bengala text-base font-semibold text-white shadow-[6px_6px_0_var(--color-pinheiro)] hover:bg-bengala-escuro">
             Ver o que <?= e(explode(' ', $amigo['nome'])[0]) ?> quer ganhar
           </a>
-          <p class="m-0 text-sm text-musgo">Psiu! Não conte para ninguém.</p>
         </div>
       </section>
 
