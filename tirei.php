@@ -33,46 +33,125 @@ layout_cabecalho($usuario);
 
     <?php if ($previa): ?>
       <div role="note" class="alert mb-6 border-[#e0b04a] bg-[#fdf3d8] text-[#6b4d00]">
-        <strong>Prévia do administrador.</strong> O sorteio ainda não foi liberado: só você está vendo esta página.
+        <span><strong>Prévia do administrador.</strong> O sorteio ainda não foi liberado: só você está vendo esta página.</span>
       </div>
     <?php endif; ?>
 
     <?php if ($amigo): ?>
-      <section class="flex flex-col items-center text-center" aria-live="polite">
-        <p class="mb-2 text-sm font-semibold uppercase tracking-[.14em] text-bengala">Seu amigo oculto é...</p>
+      <section class="palco-sorteio" id="palco" aria-live="polite">
+        <div class="raios" id="raios"></div>
+        <p id="rotulo" class="relative z-[2] m-0 text-sm font-semibold uppercase tracking-[.14em] text-bengala">Seu amigo oculto está num destes presentes</p>
 
-        <button type="button" id="abrir-presente"
-                class="group my-6 flex cursor-pointer flex-col items-center gap-4 rounded-[28px] border-2 border-pinheiro bg-white px-12 py-10 shadow-[10px_10px_0_var(--color-pinheiro)] transition hover:-translate-y-1"
-                aria-controls="revelado">
-          <svg class="transition group-hover:rotate-[-6deg]" width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#b3202f" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
-          <span class="font-display text-2xl font-extrabold">Toque para abrir</span>
+        <div class="pilha" id="pilha" aria-hidden="true">
+          <?php foreach (['', 'verde', 'azul', 'ouro', 'verde', '', 'ouro', 'azul', ''] as $cor): ?>
+            <div class="cel"><div class="caixa <?= $cor ?>"><div class="laco"></div><div class="tampa"></div><div class="corpo"></div></div></div>
+          <?php endforeach; ?>
+        </div>
+
+        <button type="button" id="sortear"
+                class="btn relative z-[2] h-14 rounded-xl border-0 bg-bengala px-8 text-base font-semibold text-white hover:bg-bengala-escuro">
+          Descobrir quem eu tirei
         </button>
 
-        <div id="revelado" hidden class="flex w-full flex-col items-center gap-6">
-          <h1 class="font-display text-5xl font-extrabold tracking-tight sm:text-6xl"><?= e($amigo['nome']) ?></h1>
+        <div id="revelado" hidden class="relative z-[5] flex w-full flex-col items-center gap-5 px-2">
+          <p class="m-0 text-sm font-semibold uppercase tracking-[.14em] text-bengala">Seu amigo oculto é</p>
+          <h1 class="m-0 font-display text-5xl font-extrabold tracking-tight sm:text-6xl"><?= e($amigo['nome']) ?></h1>
+          <p class="m-0 text-musgo">É você quem vai presentear!</p>
 
           <?php if ($valor): ?>
-            <p class="rounded-full bg-[#e8f1eb] px-5 py-2 font-semibold text-pinheiro">Presente de até <?= e($valor) ?></p>
+            <p class="m-0 rounded-full bg-[#e8f1eb] px-5 py-2 font-semibold text-pinheiro">Presente de até <?= e($valor) ?></p>
           <?php endif; ?>
 
           <a href="pessoa.php?id=<?= (int) $amigo['id'] ?>"
-             class="btn h-14 w-full rounded-xl border-0 bg-bengala text-base font-semibold text-white shadow-[6px_6px_0_var(--color-pinheiro)] hover:bg-bengala-escuro">
+             class="btn h-14 w-full max-w-sm rounded-xl border-0 bg-bengala text-base font-semibold text-white shadow-[6px_6px_0_var(--color-pinheiro)] hover:bg-bengala-escuro">
             Ver o que <?= e(explode(' ', $amigo['nome'])[0]) ?> quer ganhar
           </a>
-          <p class="text-sm text-musgo">Psiu! Não conte para ninguém 🤫</p>
+          <p class="m-0 text-sm text-musgo">Psiu! Não conte para ninguém.</p>
         </div>
       </section>
 
       <script>
-        document.getElementById('abrir-presente').addEventListener('click', function () {
-          this.hidden = true;
+        (function () {
+          const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const espera = (ms) => new Promise((r) => setTimeout(r, calmo ? 0 : ms));
+          const CORES = ['#b3202f', '#1d5a3c', '#f2c14e', '#6fb3e8', '#ffffff', '#e8453c'];
+          const palco = document.getElementById('palco');
+          const pilha = document.getElementById('pilha');
+          const rotulo = document.getElementById('rotulo');
+          const botao = document.getElementById('sortear');
           const revelado = document.getElementById('revelado');
-          revelado.hidden = false;
-          revelado.animate(
-            [{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'scale(1)' }],
-            { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1.2)' }
-          );
-        });
+          const raios = document.getElementById('raios');
+          const celulas = [...pilha.children];
+
+          function confetes(qtd) {
+            for (let i = 0; i < qtd; i++) {
+              const c = document.createElement('i');
+              c.className = 'confete';
+              c.style.cssText = `left:${Math.random() * 100}%;background:${CORES[i % CORES.length]};--x:${(Math.random() - .5) * 160}px;--r:${(Math.random() - .5) * 900}deg;--d:${1.6 + Math.random() * 1.6}s;--t:${Math.random() * .6}s;` + (i % 3 ? '' : 'border-radius:50%;width:8px;height:8px;');
+              palco.appendChild(c);
+              setTimeout(() => c.remove(), 4000);
+            }
+          }
+          function estrelas(qtd) {
+            for (let i = 0; i < qtd; i++) {
+              const s = document.createElement('i');
+              const ang = (i / qtd) * Math.PI * 2, dist = 90 + Math.random() * 90, cor = CORES[i % CORES.length];
+              s.className = 'estrela';
+              s.style.cssText = `background:${cor};box-shadow:0 0 8px ${cor};--x:${Math.cos(ang) * dist}px;--y:${Math.sin(ang) * dist}px;`;
+              palco.appendChild(s);
+              setTimeout(() => s.remove(), 1200);
+            }
+          }
+
+          botao.addEventListener('click', async function () {
+            botao.hidden = true;
+            rotulo.textContent = 'Escolhendo um presente...';
+
+            // O brilho pula de caixa em caixa, cada vez mais devagar
+            let atual = -1, passo = 70;
+            for (let k = 0; k < 17; k++) {
+              let prox;
+              do { prox = Math.floor(Math.random() * celulas.length); } while (prox === atual);
+              if (atual >= 0) celulas[atual].classList.remove('foco');
+              celulas[prox].classList.add('foco');
+              atual = prox;
+              await espera(passo);
+              passo = Math.min(passo * 1.17, 430);
+            }
+            await espera(450);
+
+            // As outras somem; a escolhida vai para o centro e cresce
+            const escolhida = celulas[atual];
+            celulas.forEach((c) => { if (c !== escolhida) c.classList.add('sai'); });
+            const rp = palco.getBoundingClientRect(), rc = escolhida.getBoundingClientRect();
+            const dx = (rp.left + rp.width / 2) - (rc.left + rc.width / 2);
+            const dy = (rp.top + rp.height / 2 + 40) - (rc.top + rc.height);
+            escolhida.classList.remove('foco');
+            escolhida.classList.add('escolhida');
+            escolhida.style.transform = `translate(${dx}px,${dy}px)`;
+            rotulo.textContent = 'Hmm... quem será?';
+            await espera(700);
+
+            // Treme, treme mais forte... e abre!
+            const caixa = escolhida.querySelector('.caixa');
+            caixa.classList.add('treme');
+            await espera(1100);
+            rotulo.textContent = 'Está quase...';
+            caixa.classList.add('forte');
+            await espera(1000);
+            caixa.classList.remove('treme', 'forte');
+            caixa.classList.add('aberta');
+            raios.classList.add('on');
+            confetes(110);
+            estrelas(36);
+            await espera(350);
+
+            pilha.hidden = true;
+            rotulo.hidden = true;
+            revelado.hidden = false;
+            revelado.classList.add('surge');
+          });
+        })();
       </script>
 
     <?php else: ?>
