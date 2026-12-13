@@ -23,6 +23,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             db()->prepare('UPDATE usuarios SET ativo = ? WHERE id = ?')->execute([$ativo, $alvoId]);
             redirecionar('usuarios.php?ok=ativo#u' . $alvoId);
         }
+    } elseif ($acao === 'nova_senha') {
+        $stmt = db()->prepare('SELECT nome, login FROM usuarios WHERE id = ?');
+        $stmt->execute([$alvoId]);
+        $alvo = $stmt->fetch();
+        if (!$alvo || $alvoId === $admin['id']) {
+            $erro = 'Não foi possível gerar a senha para este usuário.';
+        } else {
+            $senha = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+            db()->prepare('UPDATE usuarios SET senha = ? WHERE id = ?')
+                ->execute([password_hash($senha, PASSWORD_DEFAULT), $alvoId]);
+            // Mostrada uma única vez, logo após o redirecionamento.
+            $_SESSION['nova_senha'] = ['nome' => $alvo['nome'], 'login' => $alvo['login'], 'senha' => $senha];
+            redirecionar('usuarios.php#u' . $alvoId);
+        }
     } elseif ($acao === 'restricoes') {
         salvar_restricoes($alvoId, (array) ($_POST['proibidos'] ?? []));
         redirecionar('usuarios.php?ok=restricoes#u' . $alvoId);
@@ -38,6 +52,19 @@ $aviso = match ($_GET['ok'] ?? '') {
 $usuarios = db()->query('SELECT id, nome, login, tipo, ativo FROM usuarios ORDER BY nome')->fetchAll();
 $nomes = array_column($usuarios, 'nome', 'id');
 $mapa = restricoes_mapa();
+$qtdPresentes = db()->query('SELECT usuario_id, COUNT(*) FROM presentes GROUP BY usuario_id')->fetchAll(PDO::FETCH_KEY_PAIR);
+
+$novaSenha = $_SESSION['nova_senha'] ?? null;
+unset($_SESSION['nova_senha']);
+if ($novaSenha) {
+    $site = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'maicon.gt.tc');
+    $loginSemAcento = strtr($novaSenha['login'], ['á'=>'a','à'=>'a','â'=>'a','ã'=>'a','é'=>'e','ê'=>'e','í'=>'i','ó'=>'o','ô'=>'o','õ'=>'o','ú'=>'u','ç'=>'c']);
+    $textoSenha = 'Olá ' . explode(' ', $novaSenha['nome'])[0] . "!\n\n"
+        . "Aqui está sua nova senha do nosso amigo oculto.\n"
+        . 'Acesse: ' . $site . "\n\n"
+        . 'Login: ' . $loginSemAcento . "\n"
+        . 'Senha: ' . $novaSenha['senha'];
+}
 
 layout_inicio('Gerenciar usuários — Amigo oculto 2026');
 layout_cabecalho($admin);
@@ -66,7 +93,8 @@ layout_cabecalho($admin);
             <th>Nome</th>
             <th class="hidden sm:table-cell">Login</th>
             <th>Ativo</th>
-            <th>Não pode tirar</th>
+            <th class="text-center">Presentes</th>
+            <th>Não pode tirar / senha</th>
           </tr>
         </thead>
         <tbody>
@@ -102,6 +130,17 @@ layout_cabecalho($admin);
                   </form>
                 <?php endif; ?>
               </td>
+              <td class="text-center">
+                <?php $qtd = (int) ($qtdPresentes[$id] ?? 0); ?>
+                <?php if ($qtd > 0): ?>
+                  <span class="inline-flex items-center gap-1 font-semibold text-pinheiro-claro" title="<?= $qtd ?> presente(s) informado(s)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    <?= $qtd ?>
+                  </span>
+                <?php else: ?>
+                  <span class="text-musgo" title="Ainda não informou">—</span>
+                <?php endif; ?>
+              </td>
               <td>
                 <div class="flex flex-wrap items-center gap-1.5">
                   <?php if (!$nomesProibidos): ?>
@@ -116,6 +155,19 @@ layout_cabecalho($admin);
                     Editar
                   </button>
                 </div>
+                <?php if ($id !== $admin['id']): ?>
+                  <form method="post" class="mt-2"
+                        onsubmit="return confirm('Gerar uma nova senha para ' + this.dataset.nome + '? A senha atual deixa de funcionar.')"
+                        data-nome="<?= e($u['nome']) ?>">
+                    <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+                    <input type="hidden" name="acao" value="nova_senha">
+                    <input type="hidden" name="usuario_id" value="<?= $id ?>">
+                    <button type="submit" class="btn btn-ghost btn-xs h-8 rounded-lg px-2 text-bengala hover:bg-red-50">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                      Nova senha
+                    </button>
+                  </form>
+                <?php endif; ?>
               </td>
             </tr>
           <?php endforeach; ?>
@@ -161,6 +213,39 @@ layout_cabecalho($admin);
         <form method="dialog" class="modal-backdrop"><button>fechar</button></form>
       </dialog>
     <?php endforeach; ?>
+    <?php if ($novaSenha): ?>
+      <dialog id="modal-nova-senha" class="modal" aria-labelledby="titulo-nova-senha">
+        <div class="modal-box max-w-md rounded-[22px] border-2 border-pinheiro bg-white p-7 text-pinheiro">
+          <h2 id="titulo-nova-senha" class="font-display text-2xl font-extrabold">Nova senha gerada</h2>
+          <p class="mb-4 mt-1 text-musgo">Copie a mensagem e envie para <?= e($novaSenha['nome']) ?>. Ela só aparece agora.</p>
+          <textarea id="texto-nova-senha" readonly rows="8"
+                    class="textarea mb-4 w-full rounded-xl border-[#b9c4bc] bg-neve font-mono text-sm"><?= e($textoSenha) ?></textarea>
+          <div class="flex gap-3">
+            <button type="button" onclick="this.closest('dialog').close()"
+                    class="btn h-12 flex-1 rounded-xl border-pinheiro bg-white font-semibold text-pinheiro hover:bg-neve">Fechar</button>
+            <button type="button" id="copiar-nova-senha"
+                    class="btn h-12 flex-1 rounded-xl border-0 bg-bengala font-semibold text-white hover:bg-bengala-escuro">Copiar mensagem</button>
+          </div>
+        </div>
+      </dialog>
+      <script>
+        (function () {
+          const modal = document.getElementById('modal-nova-senha');
+          const texto = document.getElementById('texto-nova-senha');
+          const botao = document.getElementById('copiar-nova-senha');
+          modal.showModal();
+          botao.addEventListener('click', async function () {
+            try {
+              await navigator.clipboard.writeText(texto.value);
+            } catch (e) {
+              texto.select();
+              document.execCommand('copy');
+            }
+            botao.textContent = 'Copiado!';
+          });
+        })();
+      </script>
+    <?php endif; ?>
   </main>
 <?php
 layout_fim();
