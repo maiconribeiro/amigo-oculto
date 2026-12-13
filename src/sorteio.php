@@ -5,7 +5,7 @@ declare(strict_types=1);
 function sorteio_atual(): ?array
 {
     $sorteio = db()->query(
-        'SELECT id, titulo, data_evento, valor_maximo, sorteado_em FROM sorteio ORDER BY id DESC LIMIT 1'
+        'SELECT * FROM sorteio ORDER BY id DESC LIMIT 1'
     )->fetch();
     return $sorteio ?: null;
 }
