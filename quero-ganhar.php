@@ -21,6 +21,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!csrf_valido($_POST['csrf'] ?? null)) {
         $erro = 'Sua sessão expirou. Envie o formulário de novo.';
+    } elseif (($_POST['acao'] ?? '') === 'excluir') {
+        $foto = $presentes->excluir((int) ($_POST['id'] ?? 0), $usuario['id']);
+        if ($foto !== false) {
+            apagar_foto_presente($foto);
+        }
+        redirecionar('quero-ganhar.php?excluido=1');
     } elseif (empty($_POST) && empty($_FILES)) {
         // Acontece quando o arquivo passa do limite do servidor
         $erro = 'A foto pode ter no máximo 5 MB.';
@@ -40,6 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $meus = $presentes->listarDoUsuario($usuario['id']);
 $salvo = isset($_GET['salvo']);
+$excluido = isset($_GET['excluido']);
 
 layout_inicio('O que eu quero ganhar — Amigo oculto 2026');
 layout_cabecalho($usuario);
@@ -58,6 +65,9 @@ layout_cabecalho($usuario);
 
         <?php if ($salvo): ?>
           <div role="status" class="alert mb-5 border-pinheiro/20 bg-[#e8f1eb] text-pinheiro">Presente registrado!</div>
+        <?php endif; ?>
+        <?php if ($excluido): ?>
+          <div role="status" class="alert mb-5 border-pinheiro/20 bg-[#e8f1eb] text-pinheiro">Presente excluído.</div>
         <?php endif; ?>
         <?php if ($erro): ?>
           <div role="alert" class="alert mb-5 border-bengala/30 bg-red-50 text-bengala-escuro"><?= e($erro) ?></div>
@@ -114,11 +124,11 @@ layout_cabecalho($usuario);
         <?php else: ?>
           <ul class="flex flex-col gap-3">
             <?php foreach ($meus as $p): ?>
-              <li class="flex gap-4 rounded-2xl border border-[#e4dccf] bg-white p-4">
+              <li class="flex items-start gap-4 rounded-2xl border border-[#e4dccf] bg-white p-4">
                 <?php if ($p['foto']): ?>
                   <img src="<?= e($p['foto']) ?>" alt="" class="h-20 w-20 shrink-0 rounded-xl object-cover">
                 <?php endif; ?>
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                   <p class="font-semibold"><?= e($p['titulo']) ?></p>
                   <?php if ($p['detalhes']): ?>
                     <p class="mt-1 whitespace-pre-line text-sm text-musgo"><?= e($p['detalhes']) ?></p>
@@ -128,6 +138,17 @@ layout_cabecalho($usuario);
                        class="mt-1 inline-block max-w-full truncate text-sm font-medium text-bengala underline">Ver link</a>
                   <?php endif; ?>
                 </div>
+                <form method="post" class="shrink-0"
+                      onsubmit="return confirm('Excluir &quot;' + this.dataset.titulo + '&quot;?')" data-titulo="<?= e($p['titulo']) ?>">
+                  <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+                  <input type="hidden" name="acao" value="excluir">
+                  <input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
+                  <button type="submit" aria-label="Excluir <?= e($p['titulo']) ?>"
+                          class="btn btn-sm btn-ghost h-10 rounded-lg px-3 text-bengala hover:bg-red-50">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>
+                    Excluir
+                  </button>
+                </form>
               </li>
             <?php endforeach; ?>
           </ul>
